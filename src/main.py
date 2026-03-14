@@ -6,24 +6,30 @@ from scraper.expoters import remove_duplicates, export_products_csv, export_summ
 def main():
     print("=== Starting Enterprise Catalog Scraper ===")
     
-    # 1. Crawl the site for all product links
-    product_urls = run_crawler()
+    # 1. Crawl the site for all product links AND their categories
+    product_items = run_crawler()
     
-    if not product_urls:
+    if not product_items:
         print("No products found. Exiting.")
         return
 
     raw_products = []
     
-    # 2. Visit every single detail page and extract the data
-    print(f"\nScraping {len(product_urls)} product detail pages...")
-    for i, url in enumerate(product_urls, 1):
-        print(f"[{i}/{len(product_urls)}] Scraping: {url}")
+    # 2. Visit every detail page and extract the data
+    print(f"\nScraping {len(product_items)} product detail pages...")
+    for i, item in enumerate(product_items, 1):
+        url = item['url']
+        print(f"[{i}/{len(product_items)}] Scraping: {url}")
         soup = get_soup(url)
         if soup:
             product_data = parse_product_page(soup, url)
+            
+            # THE FIX: Inject the category map directly from the crawler
+            product_data['category'] = item['category']
+            product_data['subcategory'] = item['subcategory']
+            
             raw_products.append(product_data)
-        time.sleep(0.5) # Polite delay to avoid crashing the server
+        time.sleep(0.5)
 
     # 3. Clean the dataset
     print("\nCleaning data and removing duplicates...")

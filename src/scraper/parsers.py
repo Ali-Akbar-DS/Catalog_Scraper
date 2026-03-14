@@ -15,7 +15,7 @@ def clean_price(price_str):
 def parse_product_page(soup, current_url, base_url="https://webscraper.io"):
     """Extracts and cleans all required fields from a product detail page."""
     
-    # Initialize dictionary with safe default values in case elements are missing
+    # Initialize dictionary with safe default values
     product_data = {
         'product_url': current_url,
         'category': 'Unknown',
@@ -30,12 +30,13 @@ def parse_product_page(soup, current_url, base_url="https://webscraper.io"):
     if not soup:
         return product_data
 
-    # 1. Extract Category and Subcategory (Usually found in breadcrumbs or sidebars)
-    # The static site usually has them in <ul class="nav"> or similar, but safely extracting from breadcrumbs is best
-    breadcrumbs = soup.find_all('li', class_='breadcrumb-item')
-    if len(breadcrumbs) >= 3:
-        product_data['category'] = breadcrumbs[1].text.strip()
-        product_data['subcategory'] = breadcrumbs[2].text.strip()
+    # 1. Extract Category and Subcategory (Patched for older HTML structure)
+    breadcrumb = soup.find(class_='breadcrumb')
+    if breadcrumb:
+        crumbs = breadcrumb.find_all('li')
+        if len(crumbs) >= 3:
+            product_data['category'] = crumbs[1].text.strip()
+            product_data['subcategory'] = crumbs[2].text.strip()
 
     # 2. Extract Title
     title_tag = soup.find('h4', class_='title') or soup.find('h4')
@@ -52,7 +53,7 @@ def parse_product_page(soup, current_url, base_url="https://webscraper.io"):
     if desc_tag and desc_tag.text.strip():
         product_data['description'] = desc_tag.text.strip()
     else:
-        product_data['description'] = "Missing" # Flagging missing descriptions for summary report
+        product_data['description'] = "Missing"
 
     # 5. Extract Image URL
     img_tag = soup.find('img', class_='img-responsive')
@@ -62,7 +63,6 @@ def parse_product_page(soup, current_url, base_url="https://webscraper.io"):
     # 6. Extract Reviews/Ratings
     review_tag = soup.find('p', class_='review-count pull-right float-end') or soup.find('p', class_='review-count')
     if review_tag:
-        # Extract just the number (e.g., "14 reviews" -> "14")
         product_data['reviews'] = review_tag.text.replace('reviews', '').strip()
 
     return product_data
