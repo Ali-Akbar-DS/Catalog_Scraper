@@ -23,10 +23,10 @@ def discover_subcategories():
     if soup:
         sidebar = soup.find('ul', id='side-menu')
         if sidebar:
-            # First, find the main category links
-            for cat_tag in sidebar.find_all('a'):
+            # First, find the main category links using their specific CSS class
+            for cat_tag in sidebar.find_all('a', class_='category-link'):
                 cat_href = cat_tag.get('href')
-                if cat_href and '/category/' in cat_href:
+                if cat_href:
                     # Visit the category page to reveal its subcategories
                     cat_url = urljoin(BASE_URL, cat_href)
                     cat_soup = get_soup(cat_url)
@@ -34,9 +34,10 @@ def discover_subcategories():
                     if cat_soup:
                         sub_sidebar = cat_soup.find('ul', id='side-menu')
                         if sub_sidebar:
-                            for sub_tag in sub_sidebar.find_all('a'):
+                            # Target the specific subcategory CSS class
+                            for sub_tag in sub_sidebar.find_all('a', class_='subcategory-link'):
                                 sub_href = sub_tag.get('href')
-                                if sub_href and '/subcategory/' in sub_href:
+                                if sub_href:
                                     subcategory_links.append(urljoin(BASE_URL, sub_href))
     
     # Remove duplicates and return
